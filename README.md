@@ -29,11 +29,11 @@ DATA ACCESS LAYER
 
 #Key Algorithmic Implementations & Technical Highlights
 
-1. Tri-Engine Recommendation Architecture (`Block S`)
-To eliminate the cold-start problem and prevent recommendation loops, three distinct recommendation algorithms were formulated:
+Tri-Engine Recommendation Architecture： To eliminate the cold-start problem and prevent recommendation loops, three distinct recommendation algorithms were formulated:
 
 Time-Decay Popularity Engine ("Trending Now"): Computes sales aggregation strictly over a rolling 30-day window via `OrderItem` query annotations, ensuring older items do not dominate the storefront. Includes an automated fallback to the latest catalog additions.
 
 Behavior-Based Personalization Engine ("Curated For You"): Extracts user intent from combined historical checkouts and active shopping carts, performing mathematical set operations to dynamically exclude already owned or currently selected product IDs:
 
 Market Basket Co-Occurrence Engine ("Commonly Purchased Together"): Analyzes historical transactional clusters to determine high-probability paired purchases on the product detail page, paired with a two-layer fallback system (same-brand cross-category upselling $\rightarrow$ sitewide random available inventory).
+
