@@ -1,0 +1,353 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Product - Vendor Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        .sidebar { background-color: #000; color: #fff; min-height: 100vh; display: flex; flex-direction: column; border-right: 1px solid #222; }
+        .sidebar a { color: #999; text-decoration: none; padding: 15px 20px; display: block; transition: all 0.2s; border-left: 4px solid transparent; }
+        .sidebar a:hover { color: #fff; background-color: #1a1a1a; }
+        .sidebar a.active { color: #fff; background-color: #111; border-left: 4px solid #fff; }
+        .user-profile-section { background-color: #1a1a1a; margin-top: auto; padding: 20px; border-top: 1px solid #333; }
+        .user-avatar { width: 45px; height: 45px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3); flex-shrink: 0; }
+        .user-info-text h6 { color: #fff; margin: 0; font-weight: 600; letter-spacing: 0.5px; }
+        .user-info-text small { color: #aaa; font-size: 0.8rem; display: block; margin-top: 2px; }
+        .btn-logout { margin-top: 15px; color: #ff6b6b; font-size: 0.85rem; display: flex; align-items: center; text-decoration: none; transition: all 0.2s; padding: 5px 0; }
+        .btn-logout:hover { color: #ff4c4c; transform: translateX(3px); }
+        .form-label { font-weight: 600; font-size: 0.9rem; color: #444; }
+        .img-thumbnail { width: 100px; height: 100px; object-fit: cover; }
+
+        /* Upload Styles */
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 6px;
+            padding: 30px;
+            text-align: center;
+            background-color: #fff;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: #000;
+            background-color: #f8f9fa;
+        }
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .preview-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background-color: #fff;
+            border: 1px solid #ddd;
+        }
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .btn-remove-preview {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            background-color: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 12px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            z-index: 10;
+        }
+        .btn-remove-preview:hover {
+            background-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar p-0">
+                <div class="p-4 text-center border-bottom border-secondary">
+                    <h5 class="mb-0 fw-bold tracking-wider">VENDOR PORTAL</h5>
+                </div>
+                <nav class="mt-3">
+                    <a href="{% url 'vendor_dashboard' %}"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a>
+                    <!-- ✨ NEW: Review Management Link ✨ -->
+                    <a href="{% url 'vendor_reviews' %}"><i class="bi bi-chat-left-text me-2"></i> Review Management</a>
+                    <a href="{% url 'vendor_myshop' %}"><i class="bi bi-shop-window me-2"></i> My Shop</a>
+                    <a href="{% url 'vendor_products' %}" class="active"><i class="bi bi-box-seam me-2"></i> My Products</a>
+                    <a href="{% url 'vendor_orders' %}"><i class="bi bi-receipt me-2"></i> Orders</a>
+                    <a href="{% url 'home' %}" target="_blank">
+                        <i class="bi bi-shop me-2"></i> View Shop
+                        <i class="bi bi-box-arrow-up-right ms-auto" style="font-size: 0.7em;"></i>
+                    </a>
+                </nav>
+                <div class="user-profile-section">
+                    <div class="d-flex align-items-center">
+                        <div class="user-avatar me-3">{{ request.user.username|slice:":1"|upper }}</div>
+                        <div class="user-info-text" style="overflow: hidden;">
+                            <h6 class="text-truncate" title="{{ request.user.username }}">{{ request.user.username }}</h6>
+                            <small class="text-truncate" title="{{ request.user.email }}">{{ request.user.email }}</small>
+                        </div>
+                    </div>
+                    <a href="{% url 'logout' %}" class="btn-logout"><i class="bi bi-box-arrow-right me-2"></i> Log out</a>
+                </div>
+            </div>
+
+            <div class="col-md-10 p-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="mt-2">Edit Product: {{ product.product_name }}</h2>
+                    <a href="{% url 'vendor_products' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+
+                <div class="card border-0 shadow-sm p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Product Name</label>
+                                <input type="text" name="product_name" class="form-control" value="{{ product.product_name }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Price ($)</label>
+                                <input type="number" step="0.01" name="price" class="form-control" value="{{ product.price }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Brand</label>
+                                <input type="text" name="brand" class="form-control" value="{{ product.brand|default:'' }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Materials</label>
+                                <input type="text" name="materials" class="form-control" value="{{ product.materials|default:'' }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Stock Quantity</label>
+                                <input type="number" name="stock" id="stockInput" class="form-control" value="{{ product.stock|default:0 }}" min="0" required>
+                                <div class="form-text text-muted" style="font-size: 0.75rem;">Must be ≥ 0. If 0, auto-hidden.</div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Category</label>
+                                <select name="category" class="form-select">
+                                    <option value="">Select Category</option>
+                                    {% for cat in categories %}
+                                        <option value="{{ cat.id }}" {% if product.category.id == cat.id %}selected{% endif %}>
+                                            {{ cat.category_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tags (comma separated)</label>
+                                <input type="text" name="tags" class="form-control" value="{{ existing_tags }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Detailed Description</label>
+                            <textarea name="description" class="form-control" rows="5">{{ product.description }}</textarea>
+                        </div>
+
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" name="available" class="form-check-input" id="availCheck" {% if product.available %}checked{% endif %}>
+                            <label class="form-check-label" id="availLabel" for="availCheck">Available for sale</label>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3">Existing Images</h5>
+                        <div class="row g-3 mb-4">
+                            {% for img in product.images.all %}
+                            <div class="col-auto text-center position-relative">
+                                <img src="{{ img.image.url }}" class="img-thumbnail rounded">
+                                <a href="{% url 'delete_product_image' img.id %}" class="btn btn-sm btn-danger position-absolute top-0 end-0 rounded-circle" style="width: 24px; height: 24px; padding: 0; line-height: 22px;">&times;</a>
+                            </div>
+                            {% empty %}
+                                <div class="text-muted small">No images uploaded yet.</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Add New Images</label>
+                            <div class="form-text mb-2">Click below to upload more images.</div>
+                            <input type="file" name="new_images" id="newImagesInput" class="d-none" multiple accept="image/*">
+                            <div class="upload-area" onclick="document.getElementById('newImagesInput').click()">
+                                <i class="bi bi-images fs-2 text-secondary"></i>
+                                <p class="mb-0 mt-2 text-dark fw-bold">Click to Add Images</p>
+                                <small class="text-muted">(Supports JPG, PNG, WEBP)</small>
+                            </div>
+                            <div class="preview-container" id="newImagesPreviewContainer"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Product Video (Optional)</label>
+
+                            {% if product.video %}
+                                <div class="alert alert-secondary p-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <strong>Current Video:</strong>
+                                        <a href="{% url 'delete_product_video' product.id %}" class="btn btn-danger btn-sm text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;" onclick="return confirm('Delete this video?');">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </a>
+                                    </div>
+                                    <div class="bg-black text-center p-2 rounded">
+                                        <video controls style="width: 100%; max-height: 300px;">
+                                            <source src="{{ product.video.url }}" type="video/mp4">
+                                            Your browser does not support the video tag.
+                                        </video>
+                                    </div>
+                                    <div class="form-text mt-2">To replace this, simply upload a new video below.</div>
+                                </div>
+                            {% endif %}
+
+                            <label class="form-label small text-muted">Upload New Video</label>
+                            <input type="file" name="video" id="videoInput" class="form-control" accept="video/*">
+
+                            <div id="videoPreviewBox" class="mt-3 bg-black text-center p-2 rounded d-none" style="max-width: 400px;">
+                                <video id="videoPlayer" controls style="width: 100%; max-height: 250px;">
+                                    Your browser does not support video.
+                                </video>
+                                <button type="button" class="btn btn-sm btn-danger mt-2" onclick="clearVideo()">
+                                    <i class="bi bi-trash"></i> Remove New Video
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-dark px-5">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // === 1. Stock / Availability Logic ===
+            const stockInput = document.getElementById('stockInput');
+            const availCheck = document.getElementById('availCheck');
+            const availLabel = document.getElementById('availLabel');
+
+            function updateAvailability() {
+                const stock = parseInt(stockInput.value) || 0;
+                if (stock <= 0) {
+                    availCheck.checked = false;
+                    availCheck.disabled = true;
+                    availLabel.innerHTML = "Out of Stock (Auto-hidden)";
+                    availLabel.classList.add('text-muted');
+                } else {
+                    if (availCheck.disabled) {
+                        availCheck.disabled = false;
+                        availCheck.checked = true;
+                        availLabel.innerHTML = "Available for sale";
+                        availLabel.classList.remove('text-muted');
+                    }
+                }
+            }
+            updateAvailability();
+            stockInput.addEventListener('input', updateAvailability);
+
+            // === 2. New Images Upload Logic (FileReader) ===
+            const newImagesInput = document.getElementById('newImagesInput');
+            const previewContainer = document.getElementById('newImagesPreviewContainer');
+            const dt = new DataTransfer();
+
+            newImagesInput.addEventListener('change', function(e) {
+                for (let i = 0; i < this.files.length; i++) {
+                    const file = this.files[i];
+                    dt.items.add(file);
+                }
+                this.files = dt.files;
+                renderPreviews();
+            });
+
+            function renderPreviews() {
+                previewContainer.innerHTML = '';
+                for (let i = 0; i < dt.files.length; i++) {
+                    const file = dt.files[i];
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const div = document.createElement('div');
+                        div.className = 'preview-item';
+                        div.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview">
+                            <button type="button" class="btn-remove-preview" onclick="removeNewImage(${i})">&times;</button>
+                        `;
+                        previewContainer.appendChild(div);
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            window.removeNewImage = function(index) {
+                const newDt = new DataTransfer();
+                for (let i = 0; i < dt.files.length; i++) {
+                    if (i !== index) newDt.items.add(dt.files[i]);
+                }
+                dt.items.clear();
+                for (let i = 0; i < newDt.files.length; i++) {
+                    dt.items.add(newDt.files[i]);
+                }
+                newImagesInput.files = dt.files;
+                renderPreviews();
+            };
+
+            // === 3. Video Preview Logic ===
+            const videoInput = document.getElementById('videoInput');
+            const videoPreviewBox = document.getElementById('videoPreviewBox');
+            const videoPlayer = document.getElementById('videoPlayer');
+
+            videoInput.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    try {
+                        const fileURL = URL.createObjectURL(file);
+                        videoPlayer.src = fileURL;
+                        videoPlayer.load(); // Reload
+                        videoPreviewBox.classList.remove('d-none');
+                    } catch (e) {
+                        console.error("Video preview error", e);
+                    }
+                } else {
+                    clearVideo();
+                }
+            });
+
+            window.clearVideo = function() {
+                videoInput.value = '';
+                videoPlayer.pause();
+                videoPlayer.removeAttribute('src');
+                videoPlayer.load();
+                videoPreviewBox.classList.add('d-none');
+            }
+        });
+    </script>
+    {% include 'heartbeat.html' %}
+</body>
+</html>
